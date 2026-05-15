@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ===== REGISTRATION FORM ===== -->
+<h1>Create Account</h1>
+<form method="POST">
+    <label>Username</label>
+    <input type="text" name="username" required>
+
+    <label>Email</label>
+    <input type="email" name="email" required>
+
+    <label>Password</label>
+    <input type="password" name="password" required>
+
+    <label>Position (e.g., Fitness Attendant)</label>
+    <input type="text" name="position">
+
+    <label>Role</label>
+    <select name="role">
+        <option value="staff">Staff</option>
+        <option value="manager">Manager</option>
+    </select>
+
+    <button type="submit">Register</button>
+</form>
+
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ============================================================
+     WEEKLY CALENDAR VIEW
+============================================================ -->
+
+<!-- ===== HEADER WITH NAVIGATION ===== -->
+<div class="cal-header">
+    <a href="{{ url_for('calendar_weekly', date_str=prev_week) }}" class="cal-nav-btn">◀ Prev Week</a>
+    <h1>{{ week_start.strftime('%b %d') }} – {{ week_end.strftime('%b %d, %Y') }}</h1>
+    <a href="{{ url_for('calendar_weekly', date_str=next_week) }}" class="cal-nav-btn">Next Week ▶</a>
+</div>
+
+<!-- ===== TOOLBAR ===== -->
+<div class="cal-toolbar">
+    <a href="{{ url_for('calendar_weekly') }}" class="btn-secondary">📅 This Week</a>
+    {% if is_manager %}
+        <a href="{{ url_for('create_shift') }}" class="btn-primary">➕ Add Shift</a>
+    {% endif %}
+</div>
+
+<!-- ===== WEEK GRID (7 days) ===== -->
+<div class="week-grid">
+    {% for day in days %}
+        <div class="week-day">
+            <div class="week-day-header">
+                <div class="day-name">{{ day.date.strftime('%a') }}</div>
+                <div class="day-num">{{ day.date.strftime('%d') }}</div>
+            </div>
+            <div class="week-day-shifts">
+                {% for s in day.shifts %}
+                    <a href="{{ url_for('shift_detail', shift_id=s.id) }}" class="mini-shift status-{{ s.status }}">
+                        <strong>{{ s.start_time.strftime('%I:%M %p') }}</strong>
+                        <span>{{ s.title }}</span>
+                        <small>{{ s.assigned_user.username if s.assigned_user else 'Open' }}</small>
+                    </a>
+                {% else %}
+                    <p class="empty-mini">—</p>
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

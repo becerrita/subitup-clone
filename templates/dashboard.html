@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ===== DASHBOARD HOME ===== -->
+<h1>Welcome, {{ current_user.username }}! 👋</h1>
+
+<!-- ===== MY UPCOMING SHIFTS ===== -->
+<h2>📅 My Upcoming Shifts</h2>
+{% if my_shifts %}
+    <ul class="shift-list">
+        {% for s in my_shifts %}
+            <li>
+                <strong>{{ s.title }}</strong> — {{ s.location }}<br>
+                {{ s.start_time.strftime('%a %b %d, %I:%M %p') }} → {{ s.end_time.strftime('%I:%M %p') }}
+                <form method="POST" action="{{ url_for('drop_shift', shift_id=s.id) }}" style="display:inline;">
+                    <button type="submit">Drop Shift</button>
+                </form>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No upcoming shifts.</p>
+{% endif %}
+
+<!-- ===== OPEN SHIFTS TO PICK UP ===== -->
+<h2>🆓 Open Shifts</h2>
+{% if open_shifts %}
+    <ul class="shift-list">
+        {% for s in open_shifts %}
+            <li>
+                <strong>{{ s.title }}</strong> — {{ s.location }}<br>
+                {{ s.start_time.strftime('%a %b %d, %I:%M %p') }} → {{ s.end_time.strftime('%I:%M %p') }}
+                <form method="POST" action="{{ url_for('pickup_shift', shift_id=s.id) }}" style="display:inline;">
+                    <button type="submit">Pick Up</button>
+                </form>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No open shifts available.</p>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ===== TIME-OFF REQUEST PAGE ===== -->
+<h1>🌴 Request Time Off</h1>
+<form method="POST">
+    <label>Start Date</label>
+    <input type="date" name="start_date" required>
+
+    <label>End Date</label>
+    <input type="date" name="end_date" required>
+
+    <label>Reason</label>
+    <textarea name="reason"></textarea>
+
+    <button type="submit">Submit Request</button>
+</form>
+
+<h2>My Time-Off History</h2>
+<ul>
+    {% for r in requests %}
+        <li>{{ r.start_date }} → {{ r.end_date }} | <strong>{{ r.status }}</strong> | {{ r.reason }}</li>
+    {% else %}
+        <li>No requests yet.</li>
+    {% endfor %}
+</ul>
+
+{% endblock %}

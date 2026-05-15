@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ===== FULL SCHEDULE (next 14 days) ===== -->
+<h1>📅 Schedule (Next 14 Days)</h1>
+<table class="schedule-table">
+    <thead>
+        <tr>
+            <th>Date/Time</th>
+            <th>Title</th>
+            <th>Location</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in shifts %}
+            <tr>
+                <td>{{ s.start_time.strftime('%a %b %d, %I:%M %p') }}</td>
+                <td>{{ s.title }}</td>
+                <td>{{ s.location }}</td>
+                <td>{{ s.assigned_user.username if s.assigned_user else '— Open —' }}</td>
+                <td>{{ s.status }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

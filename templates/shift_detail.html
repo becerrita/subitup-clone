@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ============================================================
+     SHIFT DETAIL PAGE
+============================================================ -->
+
+<h1>{{ shift.title }}</h1>
+<span class="status-tag status-{{ shift.status }}">{{ shift.status }}</span>
+
+<!-- ===== SHIFT INFO ===== -->
+<div class="detail-card">
+    <p><strong>📍 Location:</strong> {{ shift.location or '—' }}</p>
+    <p><strong>🕐 Start:</strong> {{ shift.start_time.strftime('%A, %B %d, %Y at %I:%M %p') }}</p>
+    <p><strong>🕔 End:</strong> {{ shift.end_time.strftime('%A, %B %d, %Y at %I:%M %p') }}</p>
+    <p><strong>👤 Assigned to:</strong> {{ shift.assigned_user.username if shift.assigned_user else '— Open —' }}</p>
+    <p><strong>📝 Notes:</strong> {{ shift.notes or '—' }}</p>
+</div>
+
+<!-- ===== ACTIONS ===== -->
+<div class="action-row">
+    {% if is_manager %}
+        <a href="{{ url_for('edit_shift', shift_id=shift.id) }}" class="btn-primary">✏️ Edit</a>
+        <form method="POST" action="{{ url_for('duplicate_shift', shift_id=shift.id) }}" style="display:inline;">
+            <button type="submit" class="btn-secondary">📋 Duplicate (next week)</button>
+        </form>
+        <form method="POST" action="{{ url_for('delete_shift', shift_id=shift.id) }}"
+              onsubmit="return confirm('Delete this shift?');" style="display:inline;">
+            <button type="submit" class="btn-danger">🗑️ Delete</button>
+        </form>
+    {% endif %}
+
+    {% if current_user.id == shift.assigned_user_id %}
+        <form method="POST" action="{{ url_for('offer_shift', shift_id=shift.id) }}" style="display:inline;">
+            <button type="submit" class="btn-secondary">📢 Offer to Others</button>
+        </form>
+        <form method="POST" action="{{ url_for('drop_shift', shift_id=shift.id) }}" style="display:inline;">
+            <button type="submit" class="btn-danger">❌ Request Drop</button>
+        </form>
+    {% endif %}
+
+    {% if shift.status == 'open' and current_user.id != shift.assigned_user_id %}
+        <form method="POST" action="{{ url_for('pickup_shift', shift_id=shift.id) }}" style="display:inline;">
+            <button type="submit" class="btn-primary">✋ Pick Up Shift</button>
+        </form>
+    {% endif %}
+</div>
+
+<!-- ===== TASKS ===== -->
+<h2>✅ Tasks</h2>
+{% if shift.tasks %}
+    <ul class="task-list">
+        {% for task in shift.tasks %}
+            <li class="{% if task.completed %}task-done{% endif %}">
+                <form method="POST" action="{{ url_for('toggle_task', task_id=task.id) }}" style="display:inline;">
+                    <button type="submit" class="task-check">
+                        {% if task.completed %}✅{% else %}⬜{% endif %}
+                    </button>
+                </form>
+                {{ task.description }}
+                {% if is_manager %}
+                    <form method="POST" action="{{ url_for('delete_task', task_id=task.id) }}" style="display:inline;">
+                        <button type="submit" class="task-delete">🗑️</button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No tasks yet.</p>
+{% endif %}
+
+{% if is_manager %}
+    <form method="POST" action="{{ url_for('add_task', shift_id=shift.id) }}" class="task-form">
+        <input type="text" name="description" placeholder="Add a new task..." required>
+        <button type="submit" class="btn-primary">Add Task</button>
+    </form>
+{% endif %}
+
+{% endblock %}

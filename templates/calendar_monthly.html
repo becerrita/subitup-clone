@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ============================================================
+     MONTHLY CALENDAR VIEW
+============================================================ -->
+
+<!-- ===== HEADER WITH NAVIGATION ===== -->
+<div class="cal-header">
+    <a href="{{ url_for('calendar_monthly', year=prev_year, month=prev_month) }}" class="cal-nav-btn">◀ Prev</a>
+    <h1>{{ month_name }} {{ year }}</h1>
+    <a href="{{ url_for('calendar_monthly', year=next_year, month=next_month) }}" class="cal-nav-btn">Next ▶</a>
+</div>
+
+<!-- ===== TOOLBAR ===== -->
+<div class="cal-toolbar">
+    <a href="{{ url_for('calendar_monthly') }}" class="btn-secondary">📅 This Month</a>
+    {% if is_manager %}
+        <a href="{{ url_for('create_shift') }}" class="btn-primary">➕ Add Shift</a>
+    {% endif %}
+</div>
+
+<!-- ===== MONTH GRID ===== -->
+<table class="month-grid">
+    <thead>
+        <tr>
+            <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for week in weeks %}
+            <tr>
+                {% for day in week %}
+                    <td class="month-day {% if not day.in_month %}other-month{% endif %}">
+                        <div class="month-day-num">{{ day.date.day }}</div>
+                        {% for s in day.shifts %}
+                            <a href="{{ url_for('shift_detail', shift_id=s.id) }}" class="month-shift status-{{ s.status }}">
+                                {{ s.start_time.strftime('%I:%M%p') }} {{ s.title[:12] }}
+                            </a>
+                        {% endfor %}
+                    </td>
+                {% endfor %}
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

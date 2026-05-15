@@ -1,0 +1,50 @@
+<!-- ============================================================
+     BASE LAYOUT – Used by every page (navbar, flash messages)
+============================================================ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SubItUp Clone</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- ===== NAVIGATION BAR ===== -->
+    <nav class="navbar">
+        <a href="{{ url_for('dashboard') }}" class="logo">🏋️ MIT Rec Scheduler</a>
+        <div class="nav-links">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('calendar_daily') }}">Daily</a>
+                <a href="{{ url_for('calendar_weekly') }}">Weekly</a>
+                <a href="{{ url_for('calendar_monthly') }}">Monthly</a>
+                <a href="{{ url_for('time_off') }}">Time Off</a>
+                {% if current_user.role == 'manager' %}
+                    <a href="{{ url_for('create_shift') }}">+ Shift</a>
+                    <a href="{{ url_for('manager_requests') }}">Requests</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">Logout ({{ current_user.username }})</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- ===== FLASH MESSAGES ===== -->
+    <div class="flash-container">
+        {% with messages = get_flashed_messages() %}
+            {% for msg in messages %}
+                <div class="flash">{{ msg }}</div>
+            {% endfor %}
+        {% endwith %}
+    </div>
+
+    <!-- ===== PAGE CONTENT ===== -->
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+</body>
+</html>

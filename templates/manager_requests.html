@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ===== MANAGER APPROVAL CENTER ===== -->
+<h1>📋 Pending Requests</h1>
+{% if requests %}
+    <ul class="request-list">
+        {% for r in requests %}
+            <li>
+                <strong>{{ r.request_type|upper }}</strong> —
+                {{ r.shift.title }} ({{ r.shift.start_time.strftime('%a %b %d, %I:%M %p') }})<br>
+                Requested by: {{ r.requester.username }}
+                {% if r.covering_user %}<br>Covered by: {{ r.covering_user.username }}{% endif %}
+                <br>
+                <form method="POST" action="{{ url_for('approve_request', req_id=r.id) }}" style="display:inline;">
+                    <button type="submit">✅ Approve</button>
+                </form>
+                <form method="POST" action="{{ url_for('deny_request', req_id=r.id) }}" style="display:inline;">
+                    <button type="submit">❌ Deny</button>
+                </form>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No pending requests. 🎉</p>
+{% endif %}
+
+{% endblock %}

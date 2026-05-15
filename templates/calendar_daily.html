@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ============================================================
+     DAILY CALENDAR VIEW
+============================================================ -->
+
+<!-- ===== HEADER WITH NAVIGATION ===== -->
+<div class="cal-header">
+    <a href="{{ url_for('calendar_daily', date_str=prev_day) }}" class="cal-nav-btn">◀ Previous</a>
+    <h1>{{ view_date.strftime('%A, %B %d, %Y') }}</h1>
+    <a href="{{ url_for('calendar_daily', date_str=next_day) }}" class="cal-nav-btn">Next ▶</a>
+</div>
+
+<!-- ===== TODAY BUTTON ===== -->
+<div class="cal-toolbar">
+    <a href="{{ url_for('calendar_daily') }}" class="btn-secondary">📅 Today</a>
+    {% if is_manager %}
+        <a href="{{ url_for('create_shift') }}" class="btn-primary">➕ Add Shift</a>
+    {% endif %}
+</div>
+
+<!-- ===== SHIFTS LIST ===== -->
+{% if shifts %}
+    <div class="day-shifts">
+        {% for s in shifts %}
+            <div class="day-shift-card">
+                <div class="time-block">
+                    <strong>{{ s.start_time.strftime('%I:%M %p') }}</strong>
+                    <span>to</span>
+                    <strong>{{ s.end_time.strftime('%I:%M %p') }}</strong>
+                </div>
+                <div class="shift-info">
+                    <h3>{{ s.title }}</h3>
+                    <p>📍 {{ s.location or '—' }}</p>
+                    <p>👤 {{ s.assigned_user.username if s.assigned_user else '— Open —' }}</p>
+                    <span class="status-tag status-{{ s.status }}">{{ s.status }}</span>
+                </div>
+                <div class="shift-actions">
+                    <a href="{{ url_for('shift_detail', shift_id=s.id) }}" class="btn-secondary">View</a>
+                    {% if is_manager %}
+                        <a href="{{ url_for('edit_shift', shift_id=s.id) }}" class="btn-secondary">Edit</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="empty-state">No shifts scheduled for this day. 🌴</p>
+{% endif %}
+
+{% endblock %}
